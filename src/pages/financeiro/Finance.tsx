@@ -8,7 +8,7 @@ import {
   partnerExposure, pendingForInvoice, updatePackagePrice, updatePartner,
 } from '../../data/rules'
 import { useStore } from '../../data/store'
-import type { BillingMode, Partner } from '../../data/types'
+import type { Partner } from '../../data/types'
 import { brl, competenceOf, fmtCompetence, fmtDate, nowIso } from '../../lib/format'
 
 const ACTOR = 'Financeiro · Marcos'
@@ -38,9 +38,8 @@ export function FinanceOverview() {
   const month = competenceOf(nowIso())
   const issued = db.vouchers.filter((v) => competenceOf(v.issuedAt) === month)
   const attended = db.vouchers.filter((v) => v.attendedAt && competenceOf(v.attendedAt) === month)
-  const postpaid = new Set(db.partners.filter((p) => p.billingMode === 'pospago').map((p) => p.id))
   const toInvoice = db.vouchers
-    .filter((v) => postpaid.has(v.partnerId) && (v.status === 'atendido' || v.status === 'atendido_parcial'))
+    .filter((v) => (v.status === 'atendido' || v.status === 'atendido_parcial'))
     .reduce((s, v) => s + (v.billedAmount ?? 0), 0)
   const openInv = db.invoices.filter((i) => i.status === 'aberta').reduce((s, i) => s + i.total, 0)
   const conversion = issued.length ? Math.round((issued.filter((v) => v.attendedAt).length / issued.length) * 100) : 0
@@ -51,20 +50,19 @@ export function FinanceOverview() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Vouchers emitidos" value={issued.length} hint="no mês" />
         <Stat label="Atendidos" value={attended.length} hint={`conversão ${conversion}% dos emitidos no mês`} tone="lime" />
-        <Stat label="A faturar" value={brl(toInvoice)} hint="pós-pagos, atendidos sem fatura" tone="brand" />
+        <Stat label="A faturar" value={brl(toInvoice)} hint="atendidos ainda sem fatura" tone="brand" />
         <Stat label="Faturas em aberto" value={brl(openInv)} />
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <h2 className="mb-3 font-bold text-ink">Parceiros</h2>
-          <Table head={['Parceiro', 'Modo', 'Em aberto', 'Disponível', 'Atendidos (mês)']}>
+          <Table head={['Parceiro', 'Em aberto', 'Limite disponível', 'Atendidos (mês)']}>
             {db.partners.map((p) => {
               const vs = db.vouchers.filter((v) => v.partnerId === p.id)
               return (
                 <tr key={p.id}>
                   <td className="px-3 py-3 font-semibold text-ink">{p.name}</td>
-                  <td className="px-3 py-3"><ModeTag mode={p.billingMode} /></td>
                   <td className="px-3 py-3">{vs.filter((v) => v.status === 'emitido' || v.status === 'em_atendimento').length}</td>
                   <td className="px-3 py-3">{brl(availableToIssue(db, p))}</td>
                   <td className="px-3 py-3">{vs.filter((v) => v.attendedAt && competenceOf(v.attendedAt) === month).length}</td>
@@ -83,24 +81,16 @@ export function FinanceOverview() {
   )
 }
 
-export function ModeTag({ mode }: { mode: BillingMode }) {
-  return <Tag tone={mode === 'prepago' ? 'lime' : 'brand'}>{mode === 'prepago' ? 'Pré-pago' : 'Pós-pago'}</Tag>
-}
-
 export function Closing() {
   const { db, run } = useStore()
   const comps = competencesWithPending(db)
-  const postpaid = db.partners.filter((p) => p.billingMode === 'pospago')
   const [competence, setCompetence] = useState(comps[0] ?? competenceOf(nowIso()))
-  const [partnerId, setPartnerId] = useState(postpaid[0]?.id ?? '')
+  const [partnerId, setPartnerId] = useState(db.partners[0]?.id ?? '')
   const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: ReactNode } | null>(null)
 
   const lines = pendingForInvoice(db, partnerId, competence)
   const excluded = notBilledInCompetence(db, partnerId, competence)
   const total = lines.reduce((s, v) => s + (v.billedAmount ?? 0), 0)
-  const prepaidConsumption = db.partners.filter((p) => p.billingMode === 'prepago').map((p) => ({
-    p, vs: pendingForInvoice(db, p.id, competence),
-  })).filter((x) => x.vs.length)
 
   const compOptions = Array.from(new Set([...comps, competenceOf(nowIso())])).sort().reverse()
 
@@ -117,9 +107,9 @@ export function Closing() {
             </select>
           </label>
           <label className="text-sm font-semibold text-gray-700">
-            Parceiro (pós-pago)
+            Parceiro
             <select value={partnerId} onChange={(e) => setPartnerId(e.target.value)} className="mt-1.5 block rounded-xl border border-gray-200 px-3 py-2 font-normal">
-              {postpaid.map((p) => <option key={p.id} value={p.id}>{p.name} ({pendingForInvoice(db, p.id, competence).length})</option>)}
+              {db.partners.map((p) => <option key={p.id} value={p.id}>{p.name} ({pendingForInvoice(db, p.id, competence).length})</option>)}
             </select>
           </label>
           <span className="ml-auto text-xs text-gray-500">Vencimento: dia {db.settings.dueDay} do mês seguinte</span>
@@ -168,18 +158,6 @@ export function Closing() {
         </div>
       </Card>
 
-      {prepaidConsumption.length > 0 && (
-        <Card className="mt-5">
-          <h3 className="font-bold text-ink">Pré-pagos · consumo na competência</h3>
-          <p className="mb-3 text-xs text-gray-500">Sem fatura: o valor já foi debitado do saldo. O relatório serve para conferência e nota fiscal.</p>
-          {prepaidConsumption.map(({ p, vs }) => (
-            <div key={p.id} className="flex items-center justify-between border-t border-gray-100 py-2 text-sm">
-              <span className="font-semibold">{p.name}</span>
-              <span>{vs.length} atendimento(s) · {brl(vs.reduce((s, v) => s + (v.billedAmount ?? 0), 0))}</span>
-            </div>
-          ))}
-        </Card>
-      )}
     </>
   )
 }
@@ -221,7 +199,7 @@ export function PartnersPage() {
   const [editing, setEditing] = useState<Partner | null>(null)
   return (
     <>
-      <PageHeader title="Parceiros" highlight="credenciados" subtitle="O modo de cobrança é configurável por parceiro." />
+      <PageHeader title="Parceiros" highlight="credenciados" subtitle="Todos no pós-pago: fatura mensal só do que foi atendido, dentro do limite de crédito de cada um." />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {db.partners.map((p) => {
           const exp = partnerExposure(db, p.id)
@@ -232,21 +210,11 @@ export function PartnersPage() {
                   <div className="font-extrabold text-ink">{p.name}</div>
                   <div className="text-xs text-gray-500">{p.responsible} · {p.crn}</div>
                 </div>
-                <ModeTag mode={p.billingMode} />
               </div>
               <dl className="mt-4 space-y-1.5 text-sm">
-                {p.billingMode === 'pospago' ? (
-                  <>
-                    <Line k="Limite de crédito" v={brl(p.creditLimit)} />
-                    <Line k="Comprometido" v={brl(exp.total)} />
-                    <Line k="Disponível" v={brl(availableToIssue(db, p))} strong />
-                  </>
-                ) : (
-                  <>
-                    <Line k="Saldo" v={brl(p.balance)} strong />
-                    <Line k="Reservado" v={brl(exp.reserved)} />
-                  </>
-                )}
+                <Line k="Limite de crédito" v={brl(p.creditLimit)} />
+                <Line k="Comprometido" v={brl(exp.total)} />
+                <Line k="Disponível" v={brl(availableToIssue(db, p))} strong />
                 <Line k="Contato" v={p.phone} />
               </dl>
               <Button variant="secondary" className="mt-4 w-full" onClick={() => setEditing(p)}>Configurar</Button>
@@ -265,35 +233,21 @@ function Line({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
 
 function PartnerEditor({ p, onClose }: { p: Partner; onClose: () => void }) {
   const { run } = useStore()
-  const [mode, setMode] = useState<BillingMode>(p.billingMode)
   const [limit, setLimit] = useState(String(p.creditLimit))
   const [error, setError] = useState('')
   return (
     <Modal open onClose={onClose} title={p.name}>
       <div className="space-y-4">
-        <div>
-          <div className="mb-2 text-sm font-semibold text-gray-700">Modo de cobrança</div>
-          <div className="grid grid-cols-2 gap-2">
-            {(['pospago', 'prepago'] as BillingMode[]).map((m) => (
-              <button key={m} onClick={() => setMode(m)} className={`rounded-2xl p-3 text-left text-sm ring-2 ${mode === m ? 'ring-brand bg-brand-soft/50' : 'ring-gray-100'}`}>
-                <div className="font-bold text-ink">{m === 'pospago' ? 'Pós-pago' : 'Pré-pago'}</div>
-                <div className="text-xs text-gray-500">{m === 'pospago' ? 'Fatura mensal com limite de crédito' : 'Créditos via Pix, debitados na emissão'}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-        {mode === 'pospago' && (
-          <label className="block text-sm font-semibold text-gray-700">
+        <label className="block text-sm font-semibold text-gray-700">
             Limite de crédito (R$)
             <input value={limit} onChange={(e) => setLimit(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric"
               className="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2 font-normal outline-none focus:border-brand" />
           </label>
-        )}
         {error && <Alert>{error}</Alert>}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>Cancelar</Button>
           <Button onClick={() => {
-            const r = run((d) => updatePartner(d, p.id, { billingMode: mode, creditLimit: Number(limit) || 0 }, ACTOR))
+            const r = run((d) => updatePartner(d, p.id, { creditLimit: Number(limit) || 0 }, ACTOR))
             if (r.ok) onClose()
             else setError(r.error)
           }}>Salvar</Button>

@@ -1,5 +1,5 @@
 import { addDays, competenceOf, token, uid } from '../lib/format'
-import type { AuditEvent, DB, Invoice, LedgerEntry, Package, Partner, Voucher, VoucherStatus } from './types'
+import type { AuditEvent, DB, Invoice, Package, Partner, Voucher, VoucherStatus } from './types'
 
 // Todos os dados abaixo são FICTÍCIOS, exceto a composição dos pacotes Check-up Fitness,
 // copiada do site público do Anácli (preço de parceiro é fictício).
@@ -45,15 +45,15 @@ export const seedPackages: Package[] = [
 export const seedPartners: Partner[] = [
   {
     id: 'p-nutrimais', name: 'Clínica Nutri+', kind: 'clinica', responsible: 'Dra. Ana Ribeiro', crn: 'CRN-5 00001',
-    phone: '(75) 99999-0001', billingMode: 'pospago', creditLimit: 3000, balance: 0, active: true,
+    phone: '(75) 99999-0001', creditLimit: 3000, active: true,
   },
   {
     id: 'p-carla', name: 'Carla Menezes Nutrição', kind: 'nutricionista', responsible: 'Carla Menezes', crn: 'CRN-5 00002',
-    phone: '(75) 99999-0002', billingMode: 'prepago', creditLimit: 0, balance: 0, active: true,
+    phone: '(75) 99999-0002', creditLimit: 1000, active: true,
   },
   {
     id: 'p-vida', name: 'Espaço Vida Saudável', kind: 'clinica', responsible: 'Dr. Paulo Freitas', crn: 'CRN-5 00003',
-    phone: '(75) 99999-0003', billingMode: 'pospago', creditLimit: 1500, balance: 0, active: true,
+    phone: '(75) 99999-0003', creditLimit: 1500, active: true,
   },
 ]
 
@@ -74,7 +74,6 @@ export function buildSeed(): DB {
 
   const vouchers: Voucher[] = []
   const events: AuditEvent[] = []
-  const ledger: LedgerEntry[] = []
   const invoices: Invoice[] = []
 
   const ev = (at: string, actor: string, v: Voucher, to: string, from?: string, note?: string) =>
@@ -98,9 +97,6 @@ export function buildSeed(): DB {
       status: 'emitido', issuedAt, expiresAt: addDays(issuedAt, 30),
     }
     ev(issuedAt, pa.responsible, v, 'emitido', undefined, `Pacote ${p.name} · ${pa.name}`)
-    if (pa.billingMode === 'prepago') {
-      ledger.push({ id: uid(), partnerId: pa.id, at: issuedAt, amount: -v.price, description: `Voucher ${v.code} emitido` })
-    }
     if (o.attended !== undefined) {
       const at = day(o.attended, 7)
       v.items = v.items.map((it) => ({ ...it, status: o.missing?.includes(it.name) ? 'nao_realizado' : 'realizado' }))
@@ -111,9 +107,6 @@ export function buildSeed(): DB {
       v.status = done === v.items.length ? 'atendido' : 'atendido_parcial'
       ev(at, 'Recepção · Juliana', v, 'em_atendimento', 'emitido', 'Documento conferido')
       ev(at, 'Recepção · Juliana', v, v.status, 'em_atendimento', `Vínculo à OS Smart ${o.os} · ${done}/${v.items.length} itens`)
-      if (pa.billingMode === 'prepago' && v.billedAmount < v.price) {
-        ledger.push({ id: uid(), partnerId: pa.id, at, amount: v.price - v.billedAmount, description: `Estorno parcial ${v.code}` })
-      }
     }
     if (o.status === 'expirado') {
       v.status = 'expirado'
@@ -127,9 +120,6 @@ export function buildSeed(): DB {
     vouchers.push(v)
     return v
   }
-
-  // Crédito inicial da nutricionista pré-paga
-  ledger.push({ id: uid(), partnerId: 'p-carla', at: day(-35, 14), amount: 500, description: 'Compra de créditos via Pix' })
 
   // Mês anterior: já faturado e pago
   const old1 = make({ n: 451, partnerId: 'p-nutrimais', pkgId: 'pkg-essencial', patient: 'Roberto Almeida Santos', cpf: '111.222.333-44', issued: -52, status: 'atendido', attended: -47, os: '10411' })
@@ -168,19 +158,11 @@ export function buildSeed(): DB {
   make({ n: 481, partnerId: 'p-carla', pkgId: 'pkg-nutri-vitaminas', patient: 'Camila Duarte Souza', cpf: '123.123.123-12', issued: -2, status: 'emitido' })
   make({ n: 482, partnerId: 'p-nutrimais', pkgId: 'pkg-performance', patient: 'Maria Souza Andrade', cpf: '321.456.789-10', issued: -1, status: 'emitido' })
 
-  // Saldo pré-pago = soma do extrato
-  for (const p of partners) {
-    if (p.billingMode === 'prepago') {
-      p.balance = ledger.filter((l) => l.partnerId === p.id).reduce((s, l) => s + l.amount, 0)
-    }
-  }
-
   vouchers.sort((a, b) => b.issuedAt.localeCompare(a.issuedAt))
   events.sort((a, b) => b.at.localeCompare(a.at))
-  ledger.sort((a, b) => b.at.localeCompare(a.at))
 
   return {
-    packages, partners, vouchers, events, invoices, ledger,
+    packages, partners, vouchers, events, invoices,
     settings: { validityDays: 30, dueDay: 10, partialRule: 'proporcional', tableVersion: 1 },
     seq: 483,
   }

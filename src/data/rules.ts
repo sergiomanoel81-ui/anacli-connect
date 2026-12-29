@@ -15,11 +15,6 @@ function log(db: DB, e: Omit<AuditEvent, 'id' | 'at'> & { at?: string }) {
   db.events.unshift({ id: uid(), at: e.at ?? nowIso(), ...e })
 }
 
-function credit(db: DB, partner: Partner, amount: number, description: string, at = nowIso()) {
-  partner.balance = Math.round((partner.balance + amount) * 100) / 100
-  db.ledger.unshift({ id: uid(), partnerId: partner.id, at, amount, description })
-}
-
 /** Vence vouchers emitidos cuja validade passou (rodaria como job agendado no MVP). */
 export function sweepExpired(db: DB) {
   const now = nowIso()
@@ -27,8 +22,6 @@ export function sweepExpired(db: DB) {
     if (v.status === 'emitido' && v.expiresAt < now) {
       v.status = 'expirado'
       log(db, { actor: 'Sistema', voucherId: v.id, partnerId: v.partnerId, from: 'emitido', to: 'expirado', note: 'Validade encerrada' })
-      const p = db.partners.find((x) => x.id === v.partnerId)
-      if (p?.billingMode === 'prepago') credit(db, p, v.price, `Estorno ${v.code} (expirado)`)
     }
   }
 }
@@ -50,7 +43,6 @@ export function overdueInvoices(db: DB, partnerId: string) {
 
 /** Quanto o parceiro ainda pode emitir agora. */
 export function availableToIssue(db: DB, partner: Partner) {
-  if (partner.billingMode === 'prepago') return partner.balance
   return Math.max(0, partner.creditLimit - partnerExposure(db, partner.id).total)
 }
 
@@ -69,15 +61,11 @@ export function issueVoucher(
   if (!partner || !partner.active) return fail('Parceiro inativo.')
   if (!pkg || !pkg.active) return fail('Pacote indisponível.')
   if (!input.consentLgpd) return fail('É preciso registrar o consentimento do paciente.')
-  if (partner.billingMode === 'pospago' && overdueInvoices(db, partner.id).length)
+  if (overdueInvoices(db, partner.id).length)
     return fail('Existe fatura vencida. A emissão fica bloqueada até a regularização.')
   const available = availableToIssue(db, partner)
   if (pkg.partnerPrice > available)
-    return fail(
-      partner.billingMode === 'prepago'
-        ? 'Saldo de créditos insuficiente. Adicione créditos para emitir.'
-        : 'Limite de crédito insuficiente para este pacote.',
-    )
+    return fail('Limite de crédito insuficiente para este pacote.')
 
   const at = nowIso()
   const v: Voucher = {
@@ -101,7 +89,6 @@ export function issueVoucher(
   db.seq += 1
   db.vouchers.unshift(v)
   log(db, { actor: partner.responsible, voucherId: v.id, partnerId: partner.id, to: 'emitido', note: `Pacote ${pkg.name}` })
-  if (partner.billingMode === 'prepago') credit(db, partner, -v.price, `Voucher ${v.code} emitido`)
   return ok(v)
 }
 
@@ -111,8 +98,6 @@ export function cancelVoucher(db: DB, id: string, actor: string, reason: string)
   if (v.status !== 'emitido') return fail('Só é possível cancelar um voucher que ainda não foi usado.')
   v.status = 'cancelado'
   log(db, { actor, voucherId: v.id, partnerId: v.partnerId, from: 'emitido', to: 'cancelado', note: reason })
-  const p = db.partners.find((x) => x.id === v.partnerId)
-  if (p?.billingMode === 'prepago') credit(db, p, v.price, `Estorno ${v.code} (cancelado)`)
   return ok(undefined)
 }
 
@@ -177,13 +162,10 @@ export function confirmAttendance(db: DB, id: string, actor: string, osNumber: s
     actor, voucherId: v.id, partnerId: v.partnerId, from: 'em_atendimento', to: v.status,
     note: `Vínculo à OS Smart ${v.osNumber} · ${done}/${v.items.length} itens`,
   })
-  const p = db.partners.find((x) => x.id === v.partnerId)
-  if (p?.billingMode === 'prepago' && v.billedAmount < v.price)
-    credit(db, p, Math.round((v.price - v.billedAmount) * 100) / 100, `Estorno parcial ${v.code}`)
   return ok(v)
 }
 
-/** Vouchers atendidos e ainda não faturados de um parceiro pós-pago, na competência. */
+/** Vouchers atendidos e ainda não faturados de um parceiro, na competência. */
 export function pendingForInvoice(db: DB, partnerId: string, competence: string) {
   return db.vouchers.filter(
     (v) => v.partnerId === partnerId && BILLABLE.includes(v.status) && v.attendedAt && competenceOf(v.attendedAt) === competence,
@@ -209,7 +191,6 @@ export function competencesWithPending(db: DB) {
 export function issueInvoice(db: DB, partnerId: string, competence: string, actor: string): Result<Invoice> {
   const partner = db.partners.find((p) => p.id === partnerId)
   if (!partner) return fail('Parceiro não encontrado.')
-  if (partner.billingMode !== 'pospago') return fail('Parceiro pré-pago não recebe fatura: o consumo é debitado do saldo.')
   const vs = pendingForInvoice(db, partnerId, competence)
   if (!vs.length) return fail('Nada a faturar nesta competência.')
   const [y, m] = competence.split('-').map(Number)
@@ -246,22 +227,9 @@ export function markInvoicePaid(db: DB, id: string, actor: string): Result {
   return ok(undefined)
 }
 
-export function addCredits(db: DB, partnerId: string, amount: number, actor: string): Result {
-  const p = db.partners.find((x) => x.id === partnerId)
-  if (!p || p.billingMode !== 'prepago') return fail('Parceiro não é pré-pago.')
-  if (!(amount > 0)) return fail('Informe um valor maior que zero.')
-  credit(db, p, amount, 'Compra de créditos via Pix')
-  log(db, { actor, partnerId, to: 'credito_adicionado', note: `+ R$ ${amount.toFixed(2)}` })
-  return ok(undefined)
-}
-
 export function updatePartner(db: DB, id: string, patch: Partial<Partner>, actor: string): Result {
   const p = db.partners.find((x) => x.id === id)
   if (!p) return fail('Parceiro não encontrado.')
-  if (patch.billingMode && patch.billingMode !== p.billingMode) {
-    const open = db.vouchers.some((v) => v.partnerId === id && [...OPEN, ...BILLABLE].includes(v.status))
-    if (open) return fail('Há vouchers em aberto ou não faturados. Feche o ciclo antes de trocar o modo de cobrança.')
-  }
   Object.assign(p, patch)
   log(db, { actor, partnerId: id, to: 'parceiro_atualizado', note: Object.keys(patch).join(', ') })
   return ok(undefined)

@@ -40,17 +40,8 @@ export function PartnerDashboard() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Em aberto" value={open.length} hint="aguardando o paciente" />
         <Stat label="Atendidos no mês" value={attendedMonth.length} tone="lime" />
-        {partner.billingMode === 'prepago' ? (
-          <>
-            <Stat label="Saldo de créditos" value={brl(partner.balance)} tone="brand" hint="debitado na emissão" />
-            <Stat label="Reservado" value={brl(exposure.reserved)} hint="vouchers em aberto" />
-          </>
-        ) : (
-          <>
-            <Stat label="A faturar" value={brl(exposure.toInvoice)} hint="atendidos ainda sem fatura" />
-            <Stat label="Limite disponível" value={brl(availableToIssue(db, partner))} tone="brand" hint={`de ${brl(partner.creditLimit)}`} />
-          </>
-        )}
+        <Stat label="A faturar" value={brl(exposure.toInvoice)} hint="atendidos ainda sem fatura" />
+        <Stat label="Limite disponível" value={brl(availableToIssue(db, partner))} tone="brand" hint={`de ${brl(partner.creditLimit)}`} />
       </div>
 
       <Card className="mt-6">

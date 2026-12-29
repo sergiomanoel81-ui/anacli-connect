@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { UserRound } from 'lucide-react'
 import { SubNav, isEmbedded } from '../../components/Layout'
-import { Tag } from '../../components/ui'
 import { useStore } from '../../data/store'
 
 export function usePartner() {
@@ -29,7 +28,6 @@ export function PartnerLayout() {
             </option>
           ))}
         </select>
-        <Tag tone={partner.billingMode === 'prepago' ? 'lime' : 'brand'}>{partner.billingMode === 'prepago' ? 'Pré-pago' : 'Pós-pago'}</Tag>
         <span className="ml-auto hidden text-xs text-gray-400 sm:inline">No sistema real, cada parceiro tem o próprio login.</span>
       </div>
       <SubNav
@@ -37,7 +35,7 @@ export function PartnerLayout() {
           { to: '/parceiro', label: 'Painel', end: true },
           { to: '/parceiro/novo', label: 'Novo voucher' },
           { to: '/parceiro/vouchers', label: 'Vouchers' },
-          { to: '/parceiro/financeiro', label: partner.billingMode === 'prepago' ? 'Créditos' : 'Faturas' },
+          { to: '/parceiro/financeiro', label: 'Faturas' },
         ]}
       />
       <Outlet />

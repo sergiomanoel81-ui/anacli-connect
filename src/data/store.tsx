@@ -3,7 +3,7 @@ import { buildSeed } from './seed'
 import { sweepExpired, type Result } from './rules'
 import type { DB } from './types'
 
-const KEY = 'anacli-connect-demo-v1'
+const KEY = 'anacli-connect-demo-v2'
 
 function load(): DB {
   try {

@@ -101,7 +101,7 @@ export function NewVoucher() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-bold text-ink">Escolha o pacote</h2>
               <span className="text-xs text-gray-500">
-                {partner.billingMode === 'prepago' ? 'Saldo' : 'Limite disponível'}: <b className="text-ink">{brl(available)}</b>
+                Limite disponível: <b className="text-ink">{brl(available)}</b>
               </span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -134,7 +134,7 @@ export function NewVoucher() {
               <Row k="Valor de tabela (cobrado do parceiro)" v={brl(pkg.partnerPrice)} />
               <Row k="Validade" v={`${db.settings.validityDays} dias`} />
               <Row k="Solicitação com CRN" v={asSolicitation ? 'Sim' : 'Não'} />
-              <Row k="Cobrança" v={partner.billingMode === 'prepago' ? 'Debitado do saldo agora' : 'Entra na fatura só se for atendido'} />
+              <Row k="Cobrança" v="Entra na fatura do mês só se for atendido" />
             </dl>
             {error && <Alert onClose={() => setError('')}>{error}</Alert>}
             <div className="flex justify-between">

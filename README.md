@@ -25,14 +25,13 @@ O botão **Reiniciar demo**, na barra superior, restaura os dados de exemplo.
 3. **Recepção**: use "Simular leitura do QR", confira o documento, inicie o atendimento, desmarque um exame não realizado e informe a OS.
 4. Tente usar o mesmo voucher de novo. A recepção bloqueia.
 5. **Financeiro › Fechamento**: gere a fatura do mês, que pode ser impressa em PDF ou exportada em CSV/Excel.
-6. Troque o parceiro para **Carla Menezes Nutrição** (pré-paga) e veja o saldo sendo debitado e estornado.
 
 ## Decisões refletidas no protótipo
 
 | Tema | Como está |
 |---|---|
 | Catálogo | Só **pacotes fechados**: os dois Check-up Fitness do site (composição real, preço de parceiro fictício) e dois pacotes fictícios |
-| Cobrança | **Configurável por parceiro**. Pós-pago tem fatura mensal com limite de crédito e bloqueio se houver fatura vencida. Pré-pago tem créditos via Pix, debitados na emissão e estornados se o voucher não for usado |
+| Cobrança | **Só pós-pago**: fatura mensal com o que foi atendido, limite de crédito por parceiro e bloqueio de emissão se houver fatura vencida |
 | Solicitação | O voucher pode trazer "Solicitado por Nome · CRN", marcado como **a validar** (jurídico e ética) |
 | Estados do voucher | emitido → em atendimento (reservado) → atendido / atendido parcial → faturado; também expirado e cancelado |
 | Atendimento parcial | Status por exame. Cobrança **proporcional** aos itens realizados (parâmetro: proporcional ou integral) |
@@ -48,11 +47,11 @@ O botão **Reiniciar demo**, na barra superior, restaura os dados de exemplo.
 src/
   data/
     types.ts      modelo de dados (vira as tabelas do banco no MVP)
-    rules.ts      regras de negócio puras: emissão, reserva, consumo, fatura, créditos
+    rules.ts      regras de negócio puras: emissão, reserva, consumo, fatura
     seed.ts       dados fictícios de demonstração
     store.tsx     estado + persistência no navegador
   pages/
-    parceiro/     painel, novo voucher, vouchers, faturas/créditos
+    parceiro/     painel, novo voucher, vouchers, faturas
     paciente/     página pública do voucher (link do WhatsApp)
     recepcao/     validação e vínculo à OS do Smart
     financeiro/   visão geral, fechamento, faturas, parceiros, pacotes, auditoria
@@ -68,7 +67,6 @@ Stack: Vite + React + TypeScript + Tailwind CSS. A identidade visual (magenta `#
 - Login real por perfil (parceiro, recepção, financeiro) e por parceiro.
 - Job agendado para expirar vouchers e marcar faturas vencidas.
 - Envio pelo WhatsApp: botão "compartilhar" no MVP e API oficial na fase 3.
-- Pix real (gateway) para os créditos pré-pagos.
 - Integração com o Smart (fase 3), a avaliar com o fornecedor.
 
 ## Pendências de negócio (antes da operação)

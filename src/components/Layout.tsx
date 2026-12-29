@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Building2, FlaskConical, Home, LayoutTemplate, Menu, RotateCcw, Stethoscope, Wallet, X } from 'lucide-react'
+import { Building2, FlaskConical, Home, Menu, RotateCcw, Stethoscope, Wallet, X } from 'lucide-react'
 import { useStore } from '../data/store'
 import { cx } from './ui'
 
@@ -21,13 +21,12 @@ export function Logo({ className }: { className?: string }) {
 
 const MAIN = [
   { to: '/', label: 'Início', icon: Home, end: true },
-  { to: '/telas', label: 'Telas', icon: LayoutTemplate },
   { to: '/parceiro', label: 'Parceiro', icon: Stethoscope },
   { to: '/recepcao', label: 'Recepção', icon: Building2 },
   { to: '/financeiro', label: 'Financeiro', icon: Wallet },
 ]
 
-/** Dentro das molduras da página "Telas", o app aparece como cada profissional veria: sem menus da demo. */
+/** Dentro das molduras da página inicial, o app aparece como cada profissional veria: sem menus da demo. */
 export const isEmbedded = () => window.name === 'anacli-tela'
 
 const ROLE_TITLE: Record<string, string> = {
@@ -132,7 +131,7 @@ function NavItem({ to, label, icon: Icon, end, onClick }: { to: string; label: s
 /** Sub-navegação de cada área (abas). */
 export function SubNav({ items }: { items: { to: string; label: string; end?: boolean; badge?: ReactNode }[] }) {
   return (
-    <div className="no-print mb-6 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,.05)]">
+    <div className="no-print mb-6 flex gap-1 overflow-x-auto rounded-2xl [scrollbar-width:none] bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,.05)]">
       {items.map((i) => (
         <NavLink
           key={i.to}

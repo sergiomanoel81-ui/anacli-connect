@@ -1,6 +1,5 @@
 // Modelo de dados do protótipo. Pensado para virar tabelas no MVP (Postgres/Supabase).
 
-export type BillingMode = 'pospago' | 'prepago'
 
 export type VoucherStatus =
   | 'emitido'
@@ -36,11 +35,8 @@ export interface Partner {
   responsible: string
   crn: string
   phone: string
-  billingMode: BillingMode
-  /** Pós-pago: limite de exposição (vouchers em aberto + não faturados + faturas abertas). */
+  /** Limite de exposição: vouchers em aberto + atendidos não faturados + faturas abertas. */
   creditLimit: number
-  /** Pré-pago: saldo de créditos. */
-  balance: number
   active: boolean
 }
 
@@ -109,14 +105,6 @@ export interface Invoice {
   paidAt?: string
 }
 
-export interface LedgerEntry {
-  id: string
-  partnerId: string
-  at: string
-  amount: number // + crédito, - débito
-  description: string
-}
-
 export interface Settings {
   validityDays: number
   dueDay: number
@@ -130,7 +118,6 @@ export interface DB {
   vouchers: Voucher[]
   events: AuditEvent[]
   invoices: Invoice[]
-  ledger: LedgerEntry[]
   settings: Settings
   seq: number
 }

@@ -102,7 +102,7 @@ export function PartnerVoucherDetail() {
       <Modal open={cancelOpen} onClose={() => setCancelOpen(false)} title={`Cancelar ${v.code}?`}>
         <p className="text-sm text-gray-600">
           O QR deixa de valer na recepção.{' '}
-          {partner.billingMode === 'prepago' ? `${brl(v.price)} voltam para o seu saldo.` : 'Nada será cobrado por este voucher.'}
+          Nada será cobrado por este voucher.
         </p>
         <label className="mt-4 block text-sm font-semibold text-gray-700">
           Motivo

@@ -124,7 +124,7 @@ function Attend({ v, onDone }: { v: Voucher; onDone: () => void }) {
         <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-lime-soft text-lime-dark"><CircleCheck className="size-9" /></span>
         <h2 className="mt-4 text-xl font-extrabold text-ink">Atendimento confirmado</h2>
         <p className="mt-1 text-sm text-gray-500">
-          {finished.code} vinculado à OS <b>{finished.osNumber}</b> · {done}/{finished.items.length} exames · {brl(finished.billedAmount ?? 0)} para {partner.billingMode === 'prepago' ? 'débito do saldo' : 'a fatura do mês'}.
+          {finished.code} vinculado à OS <b>{finished.osNumber}</b> · {done}/{finished.items.length} exames · {brl(finished.billedAmount ?? 0)} para a fatura do mês.
         </p>
         <p className="mt-1 text-xs text-gray-400">O voucher foi consumido e não pode ser usado de novo.</p>
         <Button className="mt-5" onClick={onDone}>Próximo paciente</Button>
