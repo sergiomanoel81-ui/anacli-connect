@@ -11,6 +11,7 @@ import { PartnerFinance } from './pages/parceiro/PartnerFinance'
 import { PartnerLayout } from './pages/parceiro/PartnerLayout'
 import { PartnerVoucherDetail, PartnerVouchers } from './pages/parceiro/PartnerVouchers'
 import { Reception } from './pages/recepcao/Reception'
+import { Telas } from './pages/Telas'
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/v/:token" element={<PatientVoucher />} />
           <Route element={<Layout />}>
             <Route index element={<Home />} />
+            <Route path="telas" element={<Telas />} />
             <Route path="parceiro" element={<PartnerLayout />}>
               <Route index element={<PartnerDashboard />} />
               <Route path="novo" element={<NewVoucher />} />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Check, ChevronDown, Copy, ExternalLink, MessageCircle, ShieldCheck } from 'lucide-react'
 import { VoucherCard } from '../../components/VoucherCard'
 import { Alert, Button, Card, Field, Modal, PageHeader, Tag, cx } from '../../components/ui'
@@ -10,13 +10,16 @@ import { brl, fmtDate, formatCpf, formatPhone, onlyDigits, voucherUrl } from '..
 import { usePartner } from './PartnerLayout'
 
 const STEPS = ['Paciente', 'Pacote', 'Revisão']
+const EXAMPLE = { name: 'Larissa Campos Ferreira', cpf: '135.792.468-00', phone: '(75) 98123-4567' }
 
 export function NewVoucher() {
   const { db, run } = useStore()
   const partner = usePartner()
-  const [step, setStep] = useState(0)
-  const [patient, setPatient] = useState({ name: '', cpf: '', phone: '' })
-  const [consent, setConsent] = useState(false)
+  const [params] = useSearchParams()
+  const example = params.get('exemplo') === '1'
+  const [step, setStep] = useState(example ? 1 : 0)
+  const [patient, setPatient] = useState(example ? EXAMPLE : { name: '', cpf: '', phone: '' })
+  const [consent, setConsent] = useState(example)
   const [touched, setTouched] = useState(false)
   const [packageId, setPackageId] = useState<string>('')
   const [asSolicitation, setAsSolicitation] = useState(true)
@@ -36,7 +39,7 @@ export function NewVoucher() {
   const step1Valid = !errors.name && !errors.cpf && !errors.phone && !errors.consent
 
   const fill = () => {
-    setPatient({ name: 'Larissa Campos Ferreira', cpf: '135.792.468-00', phone: '(75) 98123-4567' })
+    setPatient(EXAMPLE)
     setConsent(true)
   }
 

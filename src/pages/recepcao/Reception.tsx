@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { BadgeCheck, Ban, CircleCheck, CircleX, IdCard, ScanLine, Search } from 'lucide-react'
+import { isEmbedded } from '../../components/Layout'
 import { VoucherCard } from '../../components/VoucherCard'
 import { Alert, Button, Card, Empty, PageHeader, StatusBadge, Tag, cx } from '../../components/ui'
 import { billedAmountFor, blockReason, confirmAttendance, releaseAttendance, startAttendance } from '../../data/rules'
@@ -11,8 +13,10 @@ const ACTOR = 'Recepção · Juliana'
 
 export function Reception() {
   const { db } = useStore()
-  const [query, setQuery] = useState('')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [params] = useSearchParams()
+  const initial = db.vouchers.find((v) => v.code === params.get('codigo'))
+  const [query, setQuery] = useState(initial?.code ?? '')
+  const [selectedId, setSelectedId] = useState<string | null>(initial?.id ?? null)
   const [searched, setSearched] = useState(false)
 
   const results = useMemo(() => {
@@ -49,7 +53,7 @@ export function Reception() {
           <Card>
             <label htmlFor="q" className="text-sm font-bold text-ink">Código, CPF ou leitura do QR</label>
             <div className="mt-2 flex gap-2">
-              <input id="q" autoFocus value={query} onChange={(e) => { setQuery(e.target.value); setSearched(false) }}
+              <input id="q" autoFocus={!isEmbedded()} value={query} onChange={(e) => { setQuery(e.target.value); setSearched(false) }}
                 onKeyDown={(e) => e.key === 'Enter' && search()} placeholder="AC-2026-00482"
                 className="w-full rounded-xl border border-gray-200 px-3 py-2.5 font-mono text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
               <Button onClick={search} aria-label="Buscar"><Search className="size-4" /></Button>

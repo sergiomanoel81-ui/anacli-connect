@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Building2, FlaskConical, Home, Menu, RotateCcw, Stethoscope, Wallet, X } from 'lucide-react'
+import { Building2, FlaskConical, Home, LayoutTemplate, Menu, RotateCcw, Stethoscope, Wallet, X } from 'lucide-react'
 import { useStore } from '../data/store'
 import { cx } from './ui'
 
@@ -21,15 +21,43 @@ export function Logo({ className }: { className?: string }) {
 
 const MAIN = [
   { to: '/', label: 'Início', icon: Home, end: true },
+  { to: '/telas', label: 'Telas', icon: LayoutTemplate },
   { to: '/parceiro', label: 'Parceiro', icon: Stethoscope },
   { to: '/recepcao', label: 'Recepção', icon: Building2 },
   { to: '/financeiro', label: 'Financeiro', icon: Wallet },
 ]
 
+/** Dentro das molduras da página "Telas", o app aparece como cada profissional veria: sem menus da demo. */
+export const isEmbedded = () => window.name === 'anacli-tela'
+
+const ROLE_TITLE: Record<string, string> = {
+  parceiro: 'Portal do parceiro',
+  recepcao: 'Recepção',
+  financeiro: 'Financeiro',
+  fatura: 'Financeiro',
+}
+
 export function Layout() {
   const { reset } = useStore()
   const [open, setOpen] = useState(false)
   const loc = useLocation()
+
+  if (isEmbedded()) {
+    const area = loc.pathname.split('/')[1]
+    return (
+      <div className="min-h-screen">
+        <header className="sticky top-0 z-40 px-2">
+          <nav className="mx-auto flex max-w-6xl items-center justify-between rounded-b-[20px] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,.05)]">
+            <Logo />
+            <span className="rounded-xl bg-brand-soft px-3 py-1.5 text-xs font-bold text-brand">{ROLE_TITLE[area] ?? 'Anácli'}</span>
+          </nav>
+        </header>
+        <main key={area} className="mx-auto max-w-6xl px-4 py-5">
+          <Outlet />
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen">

@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { UserRound } from 'lucide-react'
-import { SubNav } from '../../components/Layout'
+import { SubNav, isEmbedded } from '../../components/Layout'
 import { Tag } from '../../components/ui'
 import { useStore } from '../../data/store'
 
@@ -14,7 +14,7 @@ export function PartnerLayout() {
   const partner = usePartner()
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="no-print mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white/60 px-4 py-2.5 text-sm">
+      <div className={`no-print mb-4 flex-wrap items-center gap-3 rounded-2xl bg-white/60 px-4 py-2.5 text-sm ${isEmbedded() ? 'hidden' : 'flex'}`}>
         <UserRound className="size-4 text-gray-400" />
         <span className="text-gray-500">Logado como</span>
         <select

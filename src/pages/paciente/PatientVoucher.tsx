@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
 import { ArrowLeft, CalendarClock, ChevronDown, Clock, MapPin, MessageCircle, ShieldCheck, Utensils } from 'lucide-react'
-import { Logo } from '../../components/Layout'
+import { Logo, isEmbedded } from '../../components/Layout'
 import { StatusBadge, Tag, cx } from '../../components/ui'
 import { useStore } from '../../data/store'
 import { fmtDate, voucherUrl } from '../../lib/format'
@@ -20,11 +20,11 @@ export function PatientVoucher() {
 
   return (
     <div className="min-h-screen bg-page">
-      <div className="bg-brand px-4 py-1.5 text-center text-[11px] text-white">Protótipo · simulação da página que o paciente recebe pelo WhatsApp</div>
+      {!isEmbedded() && <div className="bg-brand px-4 py-1.5 text-center text-[11px] text-white">Protótipo · simulação da página que o paciente recebe pelo WhatsApp</div>}
       <div className="mx-auto max-w-md px-4 pb-10 pt-4">
         <div className="mb-4 flex items-center justify-between">
           <Logo />
-          <Link to="/" className="flex items-center gap-1 text-xs font-semibold text-gray-500"><ArrowLeft className="size-3.5" /> sair da simulação</Link>
+          {!isEmbedded() && <Link to="/" className="flex items-center gap-1 text-xs font-semibold text-gray-500"><ArrowLeft className="size-3.5" /> sair da simulação</Link>}
         </div>
 
         {!v || !partner ? (

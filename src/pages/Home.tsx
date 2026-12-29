@@ -40,6 +40,9 @@ export function Home() {
                 Ver como paciente
               </Link>
             )}
+            <Link to="/telas" className="inline-flex items-center gap-2 rounded-2xl bg-ink px-5 py-3 font-semibold text-white hover:bg-black">
+              Ver telas de cada profissional
+            </Link>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
