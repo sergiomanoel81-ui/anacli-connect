@@ -4,6 +4,8 @@ Protótipo navegável do **Anácli Connect**, um sistema de vouchers digitais qu
 
 O parceiro vende pacotes de exames ao paciente e emite um voucher. O paciente apresenta o voucher na recepção do Anácli, que valida, atende e vincula o voucher à OS do Smart. O laboratório cobra o parceiro só pelo que foi realmente atendido.
 
+**Demo online:** https://sergiomanoel81-ui.github.io/anacli-connect/ (publicada pelo GitHub Pages a cada push na `main`).
+
 > **Protótipo para validar o fluxo e as telas com o cliente.** Os dados são fictícios e ficam salvos no navegador (localStorage). Não há backend, login real, integração com o Smart nem envio de WhatsApp.
 
 ## Como rodar
