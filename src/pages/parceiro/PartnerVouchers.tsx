@@ -10,6 +10,7 @@ import type { VoucherStatus } from '../../data/types'
 import { brl, fmtDateTime } from '../../lib/format'
 import { VoucherList } from './PartnerDashboard'
 import { usePartner } from './PartnerLayout'
+import { Info } from '../../components/Info'
 
 const FILTERS: { key: string; label: string; match: VoucherStatus[] }[] = [
   { key: 'todos', label: 'Todos', match: [] },
@@ -31,7 +32,8 @@ export function PartnerVouchers() {
 
   return (
     <>
-      <PageHeader title="Meus" highlight="vouchers" subtitle="Acompanhe quem já foi ao laboratório." />
+      <PageHeader title="Meus" highlight="vouchers" subtitle="Acompanhe quem já foi ao laboratório."
+        info="Lista de todos os vouchers que a nutricionista emitiu, com a situação de cada um. Clique num voucher para ver os exames feitos e o histórico." />
       <Card>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex flex-wrap gap-1.5">
@@ -74,7 +76,7 @@ export function PartnerVoucherDetail() {
 
       <div className="grid gap-5 md:grid-cols-2">
         <Card>
-          <h2 className="mb-3 font-bold text-ink">Exames {v.attendedAt && <span className="text-sm font-normal text-gray-500">· {done}/{v.items.length} realizados</span>}</h2>
+          <h2 className="mb-3 font-bold text-ink">Exames <Info label="Exames" text="Os exames do pacote. Depois do atendimento, mostra o que foi feito e o que ficou de fora." /> {v.attendedAt && <span className="text-sm font-normal text-gray-500">· {done}/{v.items.length} realizados</span>}</h2>
           <ul className="space-y-1 text-sm">
             {v.items.map((it) => (
               <li key={it.name} className="flex items-center justify-between gap-2">
@@ -87,7 +89,7 @@ export function PartnerVoucherDetail() {
           {v.attendedAt && <p className="mt-3 text-xs text-gray-500">Atendido em {fmtDateTime(v.attendedAt)} · OS {v.osNumber}</p>}
         </Card>
         <Card>
-          <h2 className="mb-3 font-bold text-ink">Histórico</h2>
+          <h2 className="mb-3 font-bold text-ink">Histórico <Info label="Histórico" text="Tudo o que aconteceu com este voucher: quando foi emitido, atendido, faturado ou cancelado, e por quem." /></h2>
           <Timeline events={events} />
         </Card>
       </div>

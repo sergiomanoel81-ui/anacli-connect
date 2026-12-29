@@ -24,6 +24,7 @@ export function PartnerDashboard() {
         title="Olá,"
         highlight={partner.responsible.split(' ').slice(0, 2).join(' ')}
         subtitle={partner.name}
+        info="Painel da nutricionista: resumo dos vouchers que ela emitiu, quanto vai ser faturado no mês e quanto ainda pode emitir."
         action={
           <Link to="/parceiro/novo" className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark">
             <Plus className="size-4" /> Novo voucher

@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
 import { AlertCircle, CheckCircle2, X } from 'lucide-react'
 import type { VoucherStatus } from '../data/types'
+import { Info, Term } from './Info'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -44,8 +45,8 @@ export function Eyebrow({ children }: { children: ReactNode }) {
   )
 }
 
-export function PageHeader({ eyebrow, title, highlight, subtitle, action }: {
-  eyebrow?: ReactNode; title: string; highlight?: string; subtitle?: ReactNode; action?: ReactNode
+export function PageHeader({ eyebrow, title, highlight, subtitle, action, info }: {
+  eyebrow?: ReactNode; title: string; highlight?: string; subtitle?: ReactNode; action?: ReactNode; info?: string
 }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -53,6 +54,7 @@ export function PageHeader({ eyebrow, title, highlight, subtitle, action }: {
         {eyebrow && <div className="mb-3"><Eyebrow>{eyebrow}</Eyebrow></div>}
         <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
           {title} {highlight && <span className="text-brand">{highlight}</span>}
+          {info && <Info text={info} label="O que é esta tela" />}
         </h1>
         {subtitle && <p className="mt-1.5 text-sm text-gray-500">{subtitle}</p>}
       </div>
@@ -90,7 +92,7 @@ export function Tag({ children, tone = 'gray' }: { children: ReactNode; tone?: '
 export function Field({ label, hint, error, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-gray-700">{label}</span>
+      <span className="mb-1.5 block text-sm font-semibold text-gray-700"><Term label={label} /></span>
       <input
         {...rest}
         className={cx(
@@ -103,10 +105,10 @@ export function Field({ label, hint, error, ...rest }: InputHTMLAttributes<HTMLI
   )
 }
 
-export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'brand' | 'lime' }) {
+export function Stat({ label, value, hint, tone, info }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'brand' | 'lime'; info?: string }) {
   return (
     <div className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,.05)]">
-      <div className="text-xs font-semibold uppercase tracking-wide text-gray-400">{label}</div>
+      <div className="text-xs font-semibold uppercase tracking-wide text-gray-400"><Term label={label} info={info} /></div>
       <div className={cx('mt-1 text-2xl font-extrabold', tone === 'brand' ? 'text-brand' : tone === 'lime' ? 'text-lime-dark' : 'text-ink')}>{value}</div>
       {hint && <div className="mt-0.5 text-xs text-gray-500">{hint}</div>}
     </div>
@@ -161,7 +163,7 @@ export function Table({ head, children }: { head: ReactNode[]; children: ReactNo
         <thead>
           <tr className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-400">
             {head.map((h, i) => (
-              <th key={i} className="whitespace-nowrap px-3 py-2.5 font-semibold">{h}</th>
+              <th key={i} className="whitespace-nowrap px-3 py-2.5 font-semibold">{typeof h === 'string' ? <Term label={h} /> : h}</th>
             ))}
           </tr>
         </thead>

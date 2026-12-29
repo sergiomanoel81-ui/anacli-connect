@@ -63,7 +63,7 @@ export function Layout() {
       <div className="no-print bg-brand text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 text-xs">
           <span className="flex items-center gap-1.5">
-            <FlaskConical className="size-3.5" /> Protótipo navegável · dados fictícios · sem integração com o Smart
+            <FlaskConical className="size-3.5" /> Protótipo navegável · dados fictícios
           </span>
           <button
             onClick={() => {

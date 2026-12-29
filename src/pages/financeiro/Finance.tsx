@@ -10,6 +10,7 @@ import {
 import { useStore } from '../../data/store'
 import type { Partner } from '../../data/types'
 import { brl, competenceOf, fmtCompetence, fmtDate, nowIso } from '../../lib/format'
+import { Info, Term } from '../../components/Info'
 
 const ACTOR = 'Financeiro · Marcos'
 
@@ -46,7 +47,8 @@ export function FinanceOverview() {
 
   return (
     <>
-      <PageHeader eyebrow={fmtCompetence(month)} title="Gestão" highlight="Connect" subtitle="Acompanhamento das parcerias, do que foi emitido ao que foi faturado." />
+      <PageHeader eyebrow={fmtCompetence(month)} title="Gestão" highlight="Connect" subtitle="Acompanhamento das parcerias, do que foi emitido ao que foi faturado."
+        info="Resumo do mês para o financeiro: quantos vouchers foram emitidos, quantos os pacientes usaram e quanto há para faturar." />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Vouchers emitidos" value={issued.length} hint="no mês" />
         <Stat label="Atendidos" value={attended.length} hint={`conversão ${conversion}% dos emitidos no mês`} tone="lime" />
@@ -72,7 +74,7 @@ export function FinanceOverview() {
           </Table>
         </Card>
         <Card>
-          <h2 className="mb-3 font-bold text-ink">Atividade recente</h2>
+          <h2 className="mb-3 font-bold text-ink">Atividade recente <Info label="Atividade recente" text="As últimas coisas que aconteceram: vouchers emitidos, atendidos, faturados e cancelados." /></h2>
           <Timeline events={db.events.slice(0, 6)} />
           <Link to="/financeiro/auditoria" className="mt-3 inline-block text-sm font-semibold text-brand">Ver trilha completa</Link>
         </Card>
@@ -96,27 +98,28 @@ export function Closing() {
 
   return (
     <>
-      <PageHeader title="Fechamento" highlight="mensal" subtitle="Consolida por competência os vouchers atendidos. Emitir não é faturar: expirados, cancelados e não utilizados ficam de fora." />
+      <PageHeader title="Fechamento" highlight="mensal" subtitle="Consolida por competência os vouchers atendidos. Emitir não é faturar: expirados, cancelados e não utilizados ficam de fora."
+        info="No fim do mês, o financeiro escolhe o mês e o parceiro, confere a prévia e emite a fatura. Só entram os vouchers que os pacientes usaram." />
       {msg && <div className="mb-4"><Alert tone={msg.tone} onClose={() => setMsg(null)}>{msg.text}</Alert></div>}
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm font-semibold text-gray-700">
-            Competência
+            <Term label="Competência" />
             <select value={competence} onChange={(e) => setCompetence(e.target.value)} className="mt-1.5 block rounded-xl border border-gray-200 px-3 py-2 font-normal">
               {compOptions.map((c) => <option key={c} value={c}>{fmtCompetence(c)}</option>)}
             </select>
           </label>
           <label className="text-sm font-semibold text-gray-700">
-            Parceiro
+            <Term label="Parceiro" />
             <select value={partnerId} onChange={(e) => setPartnerId(e.target.value)} className="mt-1.5 block rounded-xl border border-gray-200 px-3 py-2 font-normal">
               {db.partners.map((p) => <option key={p.id} value={p.id}>{p.name} ({pendingForInvoice(db, p.id, competence).length})</option>)}
             </select>
           </label>
-          <span className="ml-auto text-xs text-gray-500">Vencimento: dia {db.settings.dueDay} do mês seguinte</span>
+          <span className="ml-auto text-xs text-gray-500"><Term label="Vencimento" />: dia {db.settings.dueDay} do mês seguinte</span>
         </div>
 
         <div className="mt-5">
-          <h3 className="mb-2 text-sm font-bold text-ink">Prévia da fatura</h3>
+          <h3 className="mb-2 text-sm font-bold text-ink"><Term label="Prévia da fatura" /></h3>
           {lines.length === 0 ? <Empty>Nada a faturar para este parceiro nesta competência.</Empty> : (
             <Table head={['Voucher', 'OS Smart', 'Atendimento', 'Pacote', 'Situação', 'Itens', 'Valor']}>
               {lines.map((v) => (
@@ -166,10 +169,11 @@ export function InvoicesPage() {
   const { db, run } = useStore()
   return (
     <>
-      <PageHeader title="Faturas" highlight="emitidas" subtitle="O status de pagamento da fatura é separado do status do voucher." />
+      <PageHeader title="Faturas" highlight="emitidas" subtitle="O status de pagamento da fatura é separado do status do voucher."
+        info="Todas as faturas emitidas para os parceiros. Quando o parceiro paga, clique em Dar baixa." />
       <Card>
         {db.invoices.length === 0 ? <Empty>Nenhuma fatura.</Empty> : (
-          <Table head={['Fatura', 'Parceiro', 'Competência', 'Total', 'Vencimento', 'Situação', '']}>
+          <Table head={['Fatura', 'Parceiro', 'Competência', 'Total', 'Vencimento', 'Pagamento', '']}>
             {db.invoices.map((i) => {
               const overdue = i.status === 'aberta' && i.dueDate < nowIso()
               return (
@@ -199,7 +203,8 @@ export function PartnersPage() {
   const [editing, setEditing] = useState<Partner | null>(null)
   return (
     <>
-      <PageHeader title="Parceiros" highlight="credenciados" subtitle="Todos no pós-pago: fatura mensal só do que foi atendido, dentro do limite de crédito de cada um." />
+      <PageHeader title="Parceiros" highlight="credenciados" subtitle="Todos no pós-pago: fatura mensal só do que foi atendido, dentro do limite de crédito de cada um."
+        info="Nutricionistas e clínicas credenciadas e o limite de crédito de cada uma. Em Configurar dá para mudar o limite." />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {db.partners.map((p) => {
           const exp = partnerExposure(db, p.id)
@@ -228,7 +233,7 @@ export function PartnersPage() {
 }
 
 function Line({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
-  return <div className="flex justify-between"><dt className="text-gray-500">{k}</dt><dd className={strong ? 'font-bold text-ink' : ''}>{v}</dd></div>
+  return <div className="flex justify-between"><dt className="text-gray-500"><Term label={k} /></dt><dd className={strong ? 'font-bold text-ink' : ''}>{v}</dd></div>
 }
 
 function PartnerEditor({ p, onClose }: { p: Partner; onClose: () => void }) {
@@ -239,7 +244,7 @@ function PartnerEditor({ p, onClose }: { p: Partner; onClose: () => void }) {
     <Modal open onClose={onClose} title={p.name}>
       <div className="space-y-4">
         <label className="block text-sm font-semibold text-gray-700">
-            Limite de crédito (R$)
+            <Term label="Limite de crédito (R$)" />
             <input value={limit} onChange={(e) => setLimit(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric"
               className="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2 font-normal outline-none focus:border-brand" />
           </label>
@@ -263,7 +268,8 @@ export function PackagesPage() {
   const [msg, setMsg] = useState('')
   return (
     <>
-      <PageHeader title="Pacotes e" highlight="preços" subtitle={`Tabela de parceiros versão ${db.settings.tableVersion}. Mudar o preço não altera vouchers já emitidos.`} />
+      <PageHeader title="Pacotes e" highlight="preços" subtitle={`Tabela de parceiros versão ${db.settings.tableVersion}. Mudar o preço não altera vouchers já emitidos.`}
+        info="Os pacotes que os parceiros podem vender e o preço que o Anácli cobra deles. Mudar o preço vale só para vouchers novos." />
       {msg && <div className="mb-4"><Alert tone="success" onClose={() => setMsg('')}>{msg}</Alert></div>}
       <div className="grid gap-4 md:grid-cols-2">
         {db.packages.map((p) => (
@@ -275,14 +281,14 @@ export function PackagesPage() {
                 <div className="text-xs text-gray-500">{p.subtitle}</div>
               </div>
               <div className="text-right">
-                <div className="text-xs text-gray-400">balcão</div>
+                <div className="text-xs text-gray-400"><Term label="Balcão" /></div>
                 <div className="text-sm font-semibold text-gray-500">{brl(p.listPrice)}</div>
               </div>
             </div>
             <div className="mt-3 text-xs text-gray-500">{p.exams.length} exames: {p.exams.slice(0, 6).join(', ')}{p.exams.length > 6 ? '…' : ''}</div>
             <div className="mt-4 flex items-end gap-2">
               <label className="flex-1 text-xs font-semibold text-gray-500">
-                Preço parceiro (R$)
+                <Term label="Preço parceiro (R$)" info="Quanto o Anácli cobra do parceiro por este pacote. Ao mudar, vale só para vouchers emitidos depois." />
                 <input value={edit[p.id] ?? String(p.partnerPrice)} onChange={(e) => setEdit({ ...edit, [p.id]: e.target.value.replace(/[^\d,.]/g, '') })}
                   className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-base font-bold text-brand outline-none focus:border-brand" />
               </label>
@@ -311,7 +317,8 @@ export function AuditPage() {
   }, [db, q])
   return (
     <>
-      <PageHeader title="Trilha de" highlight="auditoria" subtitle="Cada mudança registra usuário, data, status anterior, novo status e justificativa." />
+      <PageHeader title="Trilha de" highlight="auditoria" subtitle="Cada mudança registra usuário, data, status anterior, novo status e justificativa."
+        info="Histórico de tudo o que aconteceu no sistema: quem fez, quando e o que mudou. Serve para tirar dúvidas e resolver contestações do parceiro." />
       <Card>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrar por código, usuário ou texto"
           className="mb-5 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm outline-none focus:border-brand sm:w-80" />

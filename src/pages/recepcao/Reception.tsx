@@ -8,6 +8,7 @@ import { billedAmountFor, blockReason, confirmAttendance, releaseAttendance, sta
 import { useStore } from '../../data/store'
 import type { ItemStatus, Voucher } from '../../data/types'
 import { brl, firstName, fmtDate, fmtDateTime, onlyDigits } from '../../lib/format'
+import { Info, Term } from '../../components/Info'
 
 const ACTOR = 'Recepção · Juliana'
 
@@ -47,11 +48,12 @@ export function Reception() {
 
   return (
     <>
-      <PageHeader eyebrow="Unidade Kalilândia" title="Recepção" highlight="Anácli" subtitle="Leia o QR ou digite o código. Confira o documento, reserve o voucher e vincule à OS do Smart." />
+      <PageHeader eyebrow="Unidade Kalilândia" title="Recepção" highlight="Anácli" subtitle="Leia o QR ou digite o código. Confira o documento, reserve o voucher e vincule à OS do Smart."
+        info="Tela do balcão do Anácli. A recepcionista lê o QR do paciente, confere o documento, marca os exames feitos e digita o número da OS do Smart. Um voucher usado não passa de novo." />
       <div className="grid gap-5 lg:grid-cols-[360px_1fr]">
         <div className="space-y-4">
           <Card>
-            <label htmlFor="q" className="text-sm font-bold text-ink">Código, CPF ou leitura do QR</label>
+            <label htmlFor="q" className="text-sm font-bold text-ink"><Term label="Código, CPF ou leitura do QR" /></label>
             <div className="mt-2 flex gap-2">
               <input id="q" autoFocus={!isEmbedded()} value={query} onChange={(e) => { setQuery(e.target.value); setSearched(false) }}
                 onKeyDown={(e) => e.key === 'Enter' && search()} placeholder="AC-2026-00482"
@@ -74,7 +76,7 @@ export function Reception() {
           </Card>
 
           <Card>
-            <div className="flex items-center gap-2 text-sm font-bold text-ink"><ScanLine className="size-4 text-brand" /> Simular leitura do QR</div>
+            <div className="flex items-center gap-2 text-sm font-bold text-ink"><ScanLine className="size-4 text-brand" /> <Term label="Simular leitura do QR" /></div>
             <p className="mt-1 text-xs text-gray-500">No balcão, o leitor (ou a câmera) preenche o campo sozinho.</p>
             <div className="mt-3 space-y-2">
               {scannable.map((v) => (
@@ -158,7 +160,7 @@ function Attend({ v, onDone }: { v: Voucher; onDone: () => void }) {
 
       {v.status === 'emitido' && !block && (
         <Card>
-          <h3 className="flex items-center gap-2 font-bold text-ink"><IdCard className="size-5 text-brand" /> Conferência de identidade</h3>
+          <h3 className="flex items-center gap-2 font-bold text-ink"><IdCard className="size-5 text-brand" /> <Term label="Conferência de identidade" /></h3>
           <label className="mt-3 flex items-start gap-3 rounded-2xl border border-gray-200 p-3.5 text-sm">
             <input type="checkbox" checked={docOk} onChange={(e) => setDocOk(e.target.checked)} className="mt-0.5 size-4 accent-[#ff006a]" />
             <span>Conferi documento com foto de <b>{v.patient.name}</b>, CPF <b>{v.patient.cpf}</b>.</span>
@@ -175,8 +177,8 @@ function Attend({ v, onDone }: { v: Voucher; onDone: () => void }) {
       {v.status === 'em_atendimento' && (
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-bold text-ink">Exames realizados</h3>
-            <Tag tone="amber">voucher reservado</Tag>
+            <h3 className="font-bold text-ink"><Term label="Exames realizados" /></h3>
+            <span className="inline-flex items-center"><Tag tone="amber">voucher reservado</Tag><Info label="Voucher reservado" text="Enquanto o atendimento está aberto, o voucher fica preso a este balcão: ninguém mais consegue usá-lo. Se o paciente desistir, clique em Liberar reserva." /></span>
           </div>
           <p className="mt-1 text-xs text-gray-500">Desmarque o que não foi feito hoje (ex.: falta de jejum, recoleta). Cobrança {db.settings.partialRule === 'proporcional' ? 'proporcional aos itens realizados' : 'integral'}: regra a definir em contrato.</p>
           <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
@@ -193,7 +195,7 @@ function Attend({ v, onDone }: { v: Voucher; onDone: () => void }) {
           </ul>
           <div className="mt-5 grid gap-4 rounded-2xl bg-gray-50 p-4 sm:grid-cols-[1fr_auto] sm:items-end">
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-gray-700">Nº da OS no Smart</span>
+              <span className="mb-1.5 block text-sm font-semibold text-gray-700"><Term label="Nº da OS no Smart" /></span>
               <input value={os} onChange={(e) => setOs(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="Ex.: 10912"
                 className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 font-mono text-sm outline-none focus:border-brand" />
             </label>

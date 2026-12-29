@@ -12,7 +12,8 @@ export function PartnerFinance() {
   const exp = partnerExposure(db, partner.id)
   return (
     <>
-      <PageHeader title="Minhas" highlight="faturas" subtitle={`Fechamento mensal · vencimento todo dia ${db.settings.dueDay} do mês seguinte.`} />
+      <PageHeader title="Minhas" highlight="faturas" subtitle={`Fechamento mensal · vencimento todo dia ${db.settings.dueDay} do mês seguinte.`}
+        info="Faturas que o Anácli envia à nutricionista todo mês, só com os vouchers que os pacientes usaram." />
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="A faturar (mês atual)" value={brl(exp.toInvoice)} hint="atendidos, ainda sem fatura" />
         <Stat label="Faturas em aberto" value={brl(exp.openInvoices)} tone="brand" />
@@ -22,7 +23,7 @@ export function PartnerFinance() {
         {invoices.length === 0 ? (
           <Empty>Nenhuma fatura emitida ainda.</Empty>
         ) : (
-          <Table head={['Fatura', 'Competência', 'Vouchers', 'Total', 'Vencimento', 'Situação', '']}>
+          <Table head={['Fatura', 'Competência', 'Vouchers', 'Total', 'Vencimento', 'Pagamento', '']}>
             {invoices.map((i) => (
               <tr key={i.id}>
                 <td className="px-3 py-3 font-mono text-xs font-semibold">{i.number}</td>

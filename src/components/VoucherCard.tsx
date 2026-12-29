@@ -2,6 +2,8 @@ import { QRCodeSVG } from 'qrcode.react'
 import type { Voucher } from '../data/types'
 import { firstName, fmtDate, maskCpf, voucherUrl } from '../lib/format'
 import { StatusBadge, Tag, cx } from './ui'
+import { Info, Term } from './Info'
+import { explain as explainTerm } from './glossary'
 
 /** O "cheque" do parceiro: o mesmo cartão aparece para parceiro, paciente e recepção. */
 export function VoucherCard({ v, partnerName, showPrice, price, compact }: {
@@ -19,19 +21,20 @@ export function VoucherCard({ v, partnerName, showPrice, price, compact }: {
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xl font-extrabold tracking-tight text-ink">{v.code}</span>
             <StatusBadge status={v.status} />
+            <Info label="Situação" text={explainTerm('Situação')!} />
           </div>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-            <dt className="text-gray-400">Paciente</dt>
+            <dt className="text-gray-400"><Term label="Paciente" /></dt>
             <dd className="font-semibold text-ink">{firstName(v.patient.name)} · <span className="font-normal text-gray-500">{maskCpf(v.patient.cpf)}</span></dd>
-            <dt className="text-gray-400">Pacote</dt>
+            <dt className="text-gray-400"><Term label="Pacote" /></dt>
             <dd className="font-semibold text-ink">{v.packageName} <span className="font-normal text-gray-500">({v.items.length} exames)</span></dd>
-            <dt className="text-gray-400">Emissão</dt>
+            <dt className="text-gray-400"><Term label="Emissão" /></dt>
             <dd>{fmtDate(v.issuedAt)}</dd>
-            <dt className="text-gray-400">Validade</dt>
+            <dt className="text-gray-400"><Term label="Validade" /></dt>
             <dd>{fmtDate(v.expiresAt)}</dd>
             {showPrice && (
               <>
-                <dt className="text-gray-400">Valor</dt>
+                <dt className="text-gray-400"><Term label="Valor" /></dt>
                 <dd className="font-semibold">{price}</dd>
               </>
             )}
@@ -39,7 +42,7 @@ export function VoucherCard({ v, partnerName, showPrice, price, compact }: {
           {v.asSolicitation && v.requester && (
             <div className="mt-4 rounded-2xl border border-lime/40 bg-lime-soft p-3 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wide text-lime-dark">Solicitação de exames</span>
+                <span className="text-xs font-bold uppercase tracking-wide text-lime-dark"><Term label="Solicitação de exames" /></span>
                 <Tag tone="amber">a validar</Tag>
               </div>
               <div className="mt-1 font-semibold text-ink">{v.requester.name}</div>

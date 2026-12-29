@@ -4,6 +4,7 @@ import { Logo } from '../components/Layout'
 import { Button, Card, Empty, Tag, statusLabel } from '../components/ui'
 import { useStore } from '../data/store'
 import { brl, fmtCompetence, fmtDate } from '../lib/format'
+import { Term } from '../components/Info'
 
 /** Fatura discriminada: parceiro, competência, voucher, OS, data, itens e valores. Imprime como PDF. */
 export function InvoiceView() {
@@ -49,22 +50,22 @@ export function InvoiceView() {
             <p className="mt-2 text-xs text-gray-500">Laboratório Anácli · Rua Aristides Novís, 288 – Kalilândia, Feira de Santana – BA</p>
           </div>
           <div className="text-right">
-            <div className="text-xs font-bold uppercase tracking-wide text-gray-400">Fatura</div>
+            <div className="text-xs font-bold uppercase tracking-wide text-gray-400"><Term label="Fatura" /></div>
             <div className="font-mono text-lg font-extrabold text-ink">{inv.number}</div>
             <Tag tone={inv.status === 'paga' ? 'lime' : 'amber'}>{inv.status === 'paga' ? `paga em ${fmtDate(inv.paidAt)}` : 'em aberto'}</Tag>
           </div>
         </div>
         <dl className="grid gap-4 py-5 text-sm sm:grid-cols-4">
-          <div className="sm:col-span-2"><dt className="text-xs text-gray-400">Parceiro</dt><dd className="font-bold text-ink">{partner.name}</dd><dd className="text-xs text-gray-500">{partner.responsible} · {partner.crn}</dd></div>
-          <div><dt className="text-xs text-gray-400">Competência</dt><dd className="font-bold text-ink">{fmtCompetence(inv.competence)}</dd></div>
-          <div><dt className="text-xs text-gray-400">Vencimento</dt><dd className="font-bold text-ink">{fmtDate(inv.dueDate)}</dd></div>
+          <div className="sm:col-span-2"><dt className="text-xs text-gray-400"><Term label="Parceiro" /></dt><dd className="font-bold text-ink">{partner.name}</dd><dd className="text-xs text-gray-500">{partner.responsible} · {partner.crn}</dd></div>
+          <div><dt className="text-xs text-gray-400"><Term label="Competência" /></dt><dd className="font-bold text-ink">{fmtCompetence(inv.competence)}</dd></div>
+          <div><dt className="text-xs text-gray-400"><Term label="Vencimento" /></dt><dd className="font-bold text-ink">{fmtDate(inv.dueDate)}</dd></div>
         </dl>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-lime text-left text-xs uppercase tracking-wide text-white">
-                <th className="rounded-l-xl px-3 py-2.5">Voucher</th><th className="px-3 py-2.5">OS Smart</th><th className="px-3 py-2.5">Data</th>
-                <th className="px-3 py-2.5">Pacote</th><th className="px-3 py-2.5">Itens</th><th className="rounded-r-xl px-3 py-2.5 text-right">Valor</th>
+                <th className="rounded-l-xl px-3 py-2.5"><Term label="Voucher" /></th><th className="px-3 py-2.5"><Term label="OS Smart" /></th><th className="px-3 py-2.5"><Term label="Data" /></th>
+                <th className="px-3 py-2.5"><Term label="Pacote" /></th><th className="px-3 py-2.5"><Term label="Itens" /></th><th className="rounded-r-xl px-3 py-2.5 text-right"><Term label="Valor" /></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">

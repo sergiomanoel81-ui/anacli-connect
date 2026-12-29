@@ -8,6 +8,8 @@ import { useStore } from '../../data/store'
 import type { Voucher } from '../../data/types'
 import { brl, fmtDate, formatCpf, formatPhone, onlyDigits, voucherUrl } from '../../lib/format'
 import { usePartner } from './PartnerLayout'
+import { Info, Term } from '../../components/Info'
+import { explain as explainTerm } from '../../components/glossary'
 
 const STEPS = ['Paciente', 'Pacote', 'Revisão']
 const EXAMPLE = { name: 'Larissa Campos Ferreira', cpf: '135.792.468-00', phone: '(75) 98123-4567' }
@@ -55,7 +57,8 @@ export function NewVoucher() {
 
   return (
     <>
-      <PageHeader title="Novo" highlight="voucher" subtitle="Três passos. O preço fica congelado no voucher na hora da emissão." />
+      <PageHeader title="Novo" highlight="voucher" subtitle="Três passos. O preço fica congelado no voucher na hora da emissão."
+        info="Aqui a nutricionista gera o voucher do paciente em 3 passos: dados do paciente, escolha do pacote e revisão. No fim, manda o link pelo WhatsApp." />
 
       <ol className="mb-5 flex items-center gap-2">
         {STEPS.map((s, i) => (
@@ -101,7 +104,7 @@ export function NewVoucher() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-bold text-ink">Escolha o pacote</h2>
               <span className="text-xs text-gray-500">
-                Limite disponível: <b className="text-ink">{brl(available)}</b>
+                <Term label="Limite disponível" />: <b className="text-ink">{brl(available)}</b>
               </span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -112,7 +115,7 @@ export function NewVoucher() {
             <label className="flex items-start gap-3 rounded-2xl border border-lime/40 bg-lime-soft p-3.5 text-sm">
               <input type="checkbox" checked={asSolicitation} onChange={(e) => setAsSolicitation(e.target.checked)} className="mt-0.5 size-4 accent-[#acc125]" />
               <span>
-                <span className="flex flex-wrap items-center gap-2 font-semibold text-ink">Usar o voucher como solicitação de exames <Tag tone="amber">a validar</Tag></span>
+                <span className="flex flex-wrap items-center gap-2 font-semibold text-ink">Usar o voucher como solicitação de exames <Info label="Solicitação de exames" text={explainTerm('Solicitação de exames')!} /> <Tag tone="amber">a validar</Tag></span>
                 <span className="text-gray-600">Inclui "Solicitado por {partner.responsible} · {partner.crn}". Depende de validação jurídica e ética antes do uso real.</span>
               </span>
             </label>
@@ -151,7 +154,7 @@ export function NewVoucher() {
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <div>
-      <dt className="text-xs text-gray-400">{k}</dt>
+      <dt className="text-xs text-gray-400"><Term label={k} /></dt>
       <dd className="font-semibold text-ink">{v}</dd>
     </div>
   )
@@ -177,12 +180,12 @@ function PackageOption({ p, selected, disabled, onSelect }: {
         </div>
         <div className="mt-3 flex items-end justify-between">
           <div>
-            <div className="text-[11px] font-semibold uppercase text-gray-400">Preço parceiro</div>
+            <div className="text-[11px] font-semibold uppercase text-gray-400"><Term label="Preço parceiro" /></div>
             <div className="text-xl font-extrabold text-brand">{brl(p.partnerPrice)}</div>
           </div>
-          <div className="text-right text-xs text-gray-400">balcão {brl(p.listPrice)}</div>
+          <div className="text-right text-xs text-gray-400"><Term label="Balcão" /> {brl(p.listPrice)}</div>
         </div>
-        {disabled && <div className="mt-2 text-xs font-semibold text-red-600">Saldo/limite insuficiente</div>}
+        {disabled && <div className="mt-2 text-xs font-semibold text-red-600">Limite insuficiente</div>}
       </button>
       <button type="button" onClick={() => setOpen((o) => !o)} className="mt-2 flex items-center gap-1 text-xs font-semibold text-gray-600">
         {p.exams.length} exames <ChevronDown className={cx('size-3.5 transition', open && 'rotate-180')} />
