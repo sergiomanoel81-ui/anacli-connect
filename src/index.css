@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+/* Identidade visual extraída de anacli.com.br */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  --color-brand: #ff006a;
+  --color-brand-dark: #d9005a;
+  --color-brand-soft: #fff0f6;
+  --color-lime: #acc125;
+  --color-lime-dark: #7d8d14;
+  --color-lime-soft: #f6f9e6;
+  --color-page: #ebebeb;
+  --color-ink: #111827;
+  --color-body: #262626;
+}
+
+html,
+body {
+  background: var(--color-page);
+  color: var(--color-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: white;
+  }
+  .print-plain {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
